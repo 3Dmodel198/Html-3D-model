@@ -4,80 +4,107 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Emalatxana — 3D Modelləşdirici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#15130f;
-    --panel:#1e1b16;
-    --panel-2:#26221b;
-    --line:#3a352a;
+    --bg:#121009;
+    --panel:#1c1912;
+    --panel-2:#25211a;
+    --line:#393325;
     --amber:#e8983a;
     --amber-dim:#8a5f24;
-    --text:#ece6d9;
+    --cut:#e0574a;
+    --cut-dim:#7a3129;
+    --sketch:#5fb0ad;
+    --sketch-dim:#2f5b59;
+    --text:#efe8d8;
     --text-dim:#a89e8a;
-    --danger:#c14d3a;
-    --ok:#5c8a5c;
-    --radius:10px;
+    --danger:#e0574a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{
     margin:0;padding:0;height:100%;overflow:hidden;
     background:var(--bg);color:var(--text);
-    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
     user-select:none;
   }
+  .disp{font-family:'Space Grotesk',sans-serif;}
+
   #viewport{position:absolute;inset:0;}
   #viewport canvas{display:block;touch-action:none;}
+  #vignette{
+    position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at center, transparent 45%, rgba(10,9,6,.55) 100%);
+  }
+
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
 
   /* Top bar */
   #topbar{
-    position:absolute;top:0;left:0;right:0;
+    position:absolute;top:0;left:0;right:0;height:58px;
     display:flex;align-items:center;justify-content:space-between;
-    padding:10px 12px;
-    background:linear-gradient(180deg,rgba(21,19,15,.95),rgba(21,19,15,0));
-    pointer-events:none;
-    z-index:20;
+    padding:0 12px;
+    background:rgba(18,16,9,.72);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    z-index:30;
   }
   #topbar .brand{
-    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--amber);font-weight:700;pointer-events:auto;
+    font-size:14px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--amber);font-weight:700;
   }
-  #topbar .brand span{color:var(--text-dim);font-weight:400;letter-spacing:.04em;text-transform:none;display:block;font-size:10px;margin-top:1px;}
+  #topbar .brand span{color:var(--text-dim);font-weight:500;letter-spacing:.03em;text-transform:none;display:block;font-size:10px;margin-top:1px;font-family:'Inter',sans-serif;}
+  #topbar .right{display:flex;gap:8px;align-items:center;}
   #exportBtn{
-    pointer-events:auto;
-    background:var(--amber);color:#1a1509;border:none;
-    font-weight:700;font-size:13px;letter-spacing:.03em;
-    padding:10px 16px;border-radius:999px;
+    background:linear-gradient(180deg,#f0a54a,var(--amber));color:#1a1408;border:none;
+    font-weight:700;font-size:13px;letter-spacing:.02em;
+    padding:10px 18px;border-radius:999px;
     display:flex;align-items:center;gap:6px;
-    box-shadow:0 4px 14px rgba(232,152,58,.35);
+    box-shadow:0 3px 12px rgba(232,152,58,.4);
+    transition:transform .1s ease;
   }
-  #exportBtn:active{transform:scale(.96);}
+  #exportBtn:active{transform:scale(.95);}
 
-  /* Left tool rail (merged: add primitives + transform mode + camera/grid/wire) */
-  #rail{
-    position:absolute;left:8px;top:64px;bottom:14px;
-    width:46px;
-    display:flex;flex-direction:column;gap:8px;
-    overflow-y:auto;scrollbar-width:none;
-    z-index:20;
-  }
-  #rail::-webkit-scrollbar{display:none;}
-  #rail .rail-sep{height:1px;background:var(--line);margin:2px 6px;flex:none;}
+  /* Rail buttons (shared look) */
   .rail-btn{
-    width:46px;height:46px;border-radius:12px;flex:none;
-    background:var(--panel);border:1px solid var(--line);
+    width:44px;height:44px;border-radius:12px;flex:none;
+    background:var(--panel-2);border:1px solid var(--line);
     display:flex;align-items:center;justify-content:center;
     color:var(--text);
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
   }
-  .rail-btn:active{background:var(--panel-2);border-color:var(--amber-dim);}
-  .rail-btn svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.4;}
-  .rail-btn.active{background:var(--amber);border-color:var(--amber);}
-  .rail-btn.active svg{stroke:#1a1509;}
+  .rail-btn:active{transform:scale(.92);background:#332c1f;}
+  .rail-btn svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .rail-btn.active{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,152,58,.18);}
+  .rail-btn.active svg{stroke:#1a1408;}
+  .rail-btn.cut-btn.active{background:var(--cut);border-color:var(--cut);box-shadow:0 0 0 3px rgba(224,87,74,.2);}
+  .rail-btn.cut-btn.active svg{stroke:#fff;}
+  .rail-btn.sketch-btn.active{background:var(--sketch);border-color:var(--sketch);box-shadow:0 0 0 3px rgba(95,176,173,.2);}
+  .rail-btn.sketch-btn.active svg{stroke:#0e2120;}
 
-  /* Name popover — appears beside a rail button to label the new object */
+  /* Left tool rail */
+  #rail{
+    position:absolute;left:8px;top:66px;bottom:14px;
+    width:44px;
+    display:flex;flex-direction:column;gap:7px;
+    overflow-y:auto;scrollbar-width:none;
+    z-index:20;
+    transition:opacity .15s ease;
+  }
+  #rail::-webkit-scrollbar{display:none;}
+  #rail .rail-sep{height:1px;background:var(--line);margin:3px 6px;flex:none;}
+  body.sketch-mode #rail{opacity:.3;pointer-events:none;}
+
+  .gizmo-btn{font-size:16px;font-weight:700;color:var(--text-dim);}
+
+  /* Name popover */
   #namePopover{
     position:fixed;display:none;align-items:center;gap:6px;
     background:var(--panel-2);border:1px solid var(--amber-dim);border-radius:10px;
-    padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:35;
+    padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:35;
     max-width:200px;
   }
   #namePopover.show{display:flex;}
@@ -87,7 +114,7 @@
   }
   #namePopover input:focus{outline:none;border-color:var(--amber);}
   #namePopover button{
-    background:var(--amber);color:#1a1509;border:none;border-radius:6px;
+    background:var(--amber);color:#1a1408;border:none;border-radius:6px;
     width:30px;height:30px;flex:none;font-weight:700;
   }
 
@@ -101,24 +128,25 @@
   }
   @media (orientation:portrait){ #rotateHint{display:flex;} }
 
-  /* Right panel — object list & properties, docked open on the right */
+  /* Right panel — object list & properties, docked open */
   #sheet{
-    position:absolute;top:0;right:0;bottom:0;
+    position:absolute;top:58px;right:0;bottom:0;
     width:300px;max-width:86vw;
-    background:var(--panel);
+    background:linear-gradient(180deg,var(--panel),#1a1710);
     border-left:1px solid var(--line);
     z-index:25;
     display:flex;flex-direction:column;
+    box-shadow:-8px 0 24px rgba(0,0,0,.25);
   }
   #sheet-handle{
-    flex:none;padding:16px 16px 10px;
+    flex:none;padding:14px 16px 10px;
     border-bottom:1px solid var(--line);
   }
-  #sheet-title{font-size:13px;color:var(--text-dim);font-weight:600;letter-spacing:.02em;}
+  #sheet-title{font-size:12.5px;color:var(--text-dim);font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
   #sheet-body{overflow-y:auto;padding:14px 16px 24px;flex:1;}
 
-  .row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-  .row label{width:64px;font-size:12px;color:var(--text-dim);flex:none;}
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+  .row label{width:60px;font-size:11.5px;color:var(--text-dim);flex:none;}
   .xyz{display:flex;gap:6px;flex:1;}
   .xyz input{
     width:100%;background:var(--panel-2);border:1px solid var(--line);
@@ -127,86 +155,117 @@
   }
   .xyz input:focus{outline:none;border-color:var(--amber-dim);}
 
-  .segmented{display:flex;background:var(--panel-2);border-radius:10px;overflow:hidden;border:1px solid var(--line);flex:1;}
-  .segmented button{flex:1;padding:9px 4px;background:transparent;border:none;color:var(--text-dim);font-size:12px;font-weight:600;}
-  .segmented button.active{background:var(--amber);color:#1a1509;}
-
   #objList{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
   .obj-item{
     display:flex;align-items:center;gap:10px;
     background:var(--panel-2);border:1px solid var(--line);
     border-radius:10px;padding:10px 12px;
+    transition:border-color .12s ease;
   }
   .obj-item.active{border-color:var(--amber);}
   .obj-item .swatch{width:14px;height:14px;border-radius:4px;flex:none;}
   .obj-item .name{flex:1;font-size:13px;}
   .obj-item .del{color:var(--text-dim);font-size:16px;padding:2px 6px;}
-  .empty-hint{color:var(--text-dim);font-size:13px;text-align:center;padding:20px 10px;line-height:1.5;}
+  .empty-hint{color:var(--text-dim);font-size:13px;text-align:center;padding:24px 10px;line-height:1.6;}
 
   .action-row{display:flex;gap:8px;margin-bottom:14px;}
   .action-btn{
     flex:1;background:var(--panel-2);border:1px solid var(--line);
     color:var(--text);border-radius:10px;padding:11px 6px;
-    font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;
+    font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;
   }
-  .action-btn.danger{color:var(--danger);border-color:#4a2e28;}
+  .action-btn.danger{color:var(--danger);border-color:var(--cut-dim);}
   .action-btn:active{background:#332e24;}
 
-  .section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin:14px 0 8px;}
+  #cutApplyBtn{
+    width:100%;background:linear-gradient(180deg,#ea6a5e,var(--cut));color:#fff;border:none;
+    border-radius:10px;padding:13px;font-weight:700;font-size:13.5px;
+    display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;
+    box-shadow:0 3px 10px rgba(224,87,74,.35);
+  }
+  #cutApplyBtn:active{transform:scale(.97);}
+
+  .section-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);margin:14px 0 8px;font-weight:600;}
 
   #colorRow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
-  .swatch-btn{width:30px;height:30px;border-radius:8px;border:2px solid transparent;}
+  .swatch-btn{width:28px;height:28px;border-radius:8px;border:2px solid transparent;}
   .swatch-btn.active{border-color:var(--text);}
 
   /* Export modal */
   #exportModal{
-    position:fixed;inset:0;background:rgba(0,0,0,.55);
+    position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);
     display:none;align-items:flex-end;justify-content:center;z-index:50;
   }
   #exportModal.open{display:flex;}
   #exportCard{
-    background:var(--panel);width:100%;border-radius:16px 16px 0 0;
+    background:var(--panel);width:100%;max-width:520px;border-radius:18px 18px 0 0;
     padding:18px 18px 28px;border-top:1px solid var(--line);
   }
-  #exportCard h3{margin:0 0 4px;font-size:16px;}
+  #exportCard h3{margin:0 0 4px;font-size:17px;}
   #exportCard p{margin:0 0 16px;color:var(--text-dim);font-size:13px;}
   .fmt-btn{
     width:100%;display:flex;align-items:center;justify-content:space-between;
     background:var(--panel-2);border:1px solid var(--line);color:var(--text);
-    border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:14px;font-weight:600;
+    border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:14.5px;font-weight:700;
   }
   .fmt-btn small{display:block;color:var(--text-dim);font-weight:400;font-size:11px;margin-top:2px;}
   .fmt-btn:active{border-color:var(--amber-dim);}
   #closeExport{width:100%;text-align:center;color:var(--text-dim);padding:10px;font-size:13px;}
 
   #toast{
-    position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(20px);
-    background:#26221b;border:1px solid var(--amber-dim);color:var(--text);
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:#25211a;border:1px solid var(--amber-dim);color:var(--text);
     padding:10px 18px;border-radius:999px;font-size:13px;
     opacity:0;pointer-events:none;transition:all .25s ease;z-index:60;
+    box-shadow:0 6px 20px rgba(0,0,0,.4);
   }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-  .gizmo-btn{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--text-dim);}
+  /* Sketch mode floating toolbar */
+  #sketchBar{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    display:none;align-items:center;gap:10px;
+    background:var(--panel);border:1px solid var(--sketch-dim);
+    padding:9px 12px;border-radius:999px;z-index:40;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+  body.sketch-mode #sketchBar{display:flex;}
+  #sketchBar .count{font-size:12.5px;color:var(--sketch);font-weight:700;padding:0 4px;white-space:nowrap;}
+  #sketchBar button{
+    border:none;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:700;
+  }
+  #sketchUndo{background:var(--panel-2);color:var(--text);border:1px solid var(--line) !important;}
+  #sketchCancel{background:var(--panel-2);color:var(--text-dim);border:1px solid var(--line) !important;}
+  #sketchFinish{background:var(--sketch);color:#0e2120;}
+  #sketchFinish:disabled{opacity:.35;}
+  #sketchHint{
+    display:none;
+    position:fixed;top:66px;left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--sketch-dim);color:var(--text-dim);
+    padding:7px 14px;border-radius:999px;font-size:11.5px;z-index:40;white-space:nowrap;
+  }
+  body.sketch-mode #sketchHint{display:block;}
 
-  /* Fullscreen adaptation: shrink chrome, widen usable canvas on short landscape screens */
   @media (orientation:landscape) and (max-height:420px){
     #rail{top:52px;}
-    #sheet-handle{padding:10px 14px 8px;}
+    #sheet{top:46px;}
+    #topbar{height:46px;}
   }
 </style>
 </head>
 <body>
 
 <div id="viewport"></div>
+<div id="vignette"></div>
 
 <div id="rotateHint">📱 Ən rahat təcrübə üçün telefonu <b>üfüqi</b> tutun</div>
+<div id="sketchHint">Nöqtələr üçün ekrana toxun — ən azı 3 nöqtə</div>
 
 <div id="topbar">
-  <div class="brand">Emalatxana<span>cib telefonu üçün 3D</span></div>
-  <div style="display:flex;gap:8px;pointer-events:auto;">
-    <button class="rail-btn" id="fsBtn" title="Tam ekran" style="pointer-events:auto;"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-    <button id="exportBtn">⬇ Endir</button>
+  <div class="brand disp">Emalatxana<span>cib telefonu üçün 3D</span></div>
+  <div class="right">
+    <button class="rail-btn" id="fsBtn" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button id="exportBtn" class="disp">⬇ Endir</button>
   </div>
 </div>
 
@@ -217,6 +276,10 @@
   <button class="rail-btn" data-add="cone" data-name="Konus" title="Konus"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="19" rx="7" ry="3"/><path d="M12 3l6.5 16"/><path d="M12 3L5.5 19"/></svg></button>
   <button class="rail-btn" data-add="torus" data-name="Halqa" title="Halqa"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5"/><ellipse cx="12" cy="12" rx="3.2" ry="1.8"/></svg></button>
   <button class="rail-btn" data-add="plane" data-name="Müstəvi" title="Müstəvi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></button>
+
+  <div class="rail-sep"></div>
+  <button class="rail-btn cut-btn" data-add="cutter" data-name="Kəsici" title="Kəsici blok"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 16l16-9"/></svg></button>
+  <button class="rail-btn sketch-btn" id="sketchBtn" title="2D eskiz → 3D model"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="16" r="1.4" fill="currentColor" stroke="none"/><path d="M5 18L12 6L19 16" stroke-dasharray="2.2 2.2"/></svg></button>
 
   <div class="rail-sep"></div>
   <button class="gizmo-btn rail-btn active" data-mode="translate" title="Köçür">✥</button>
@@ -234,6 +297,13 @@
   <button id="namePopoverConfirm">✓</button>
 </div>
 
+<div id="sketchBar">
+  <button id="sketchUndo">↩ Geri al</button>
+  <span class="count" id="sketchCount">0 nöqtə</span>
+  <button id="sketchFinish" disabled>✓ Bitir</button>
+  <button id="sketchCancel">✕</button>
+</div>
+
 <div id="sheet">
   <div id="sheet-handle"><span id="sheet-title">Obyektlər (0)</span></div>
   <div id="sheet-body">
@@ -241,6 +311,9 @@
 
     <div id="selectedPanel" style="display:none;">
       <div class="section-title">Seçilmiş obyekt</div>
+
+      <button id="cutApplyBtn" style="display:none;">✂ Kəs — tətbiq et</button>
+
       <div class="row"><label>Mövqe</label><div class="xyz">
         <input type="number" step="0.1" id="posX"><input type="number" step="0.1" id="posY"><input type="number" step="0.1" id="posZ">
       </div></div>
@@ -267,7 +340,7 @@
 
 <div id="exportModal">
   <div id="exportCard">
-    <h3>Modeli endir</h3>
+    <h3 class="disp">Modeli endir</h3>
     <p>Formatı seç — bütün səhnə tək fayl kimi cihazına yüklənəcək.</p>
     <button class="fmt-btn" data-fmt="stl">.STL<small>3D çap üçün ən geniş yayılmış format</small><span>↓</span></button>
     <button class="fmt-btn" data-fmt="obj">.OBJ<small>Mesh + material, əksər proqramlarla uyğun</small><span>↓</span></button>
@@ -282,7 +355,9 @@
 {
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@latest/build/index.module.js",
+    "three-bvh-csg": "https://cdn.jsdelivr.net/npm/three-bvh-csg@latest/build/index.module.js"
   }
 }
 </script>
@@ -298,7 +373,8 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 // ---------- Scene setup ----------
 const viewportEl = document.getElementById('viewport');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x15130f);
+scene.background = new THREE.Color(0x121009);
+scene.fog = new THREE.Fog(0x121009, 14, 34);
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.05, 500);
 camera.position.set(5, 4.5, 7);
@@ -307,40 +383,37 @@ const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 viewportEl.appendChild(renderer.domElement);
 
-// Lighting
 scene.add(new THREE.HemisphereLight(0xfff2df, 0x14110c, 0.9));
-const key = new THREE.DirectionalLight(0xffe8c9, 1.1);
+const key = new THREE.DirectionalLight(0xffe8c9, 1.15);
 key.position.set(6, 10, 4);
 key.castShadow = true;
 key.shadow.mapSize.set(1024,1024);
+key.shadow.radius = 3;
 scene.add(key);
-const fill = new THREE.DirectionalLight(0x8fb4ff, 0.35);
+const fill = new THREE.DirectionalLight(0x8fb4ff, 0.3);
 fill.position.set(-6, 3, -4);
 scene.add(fill);
 
-// Grid + ground
-const grid = new THREE.GridHelper(20, 20, 0x8a5f24, 0x2c281f);
-grid.position.y = 0;
+const grid = new THREE.GridHelper(20, 20, 0x8a5f24, 0x261f16);
 scene.add(grid);
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(200,200),
-  new THREE.ShadowMaterial({ opacity:0.25 })
+  new THREE.ShadowMaterial({ opacity:0.28 })
 );
 ground.rotation.x = -Math.PI/2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Orbit controls
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
 orbit.target.set(0,0.7,0);
 orbit.update();
 
-// Transform (gizmo) controls
 const gizmo = new TransformControls(camera, renderer.domElement);
 gizmo.setSize(0.9);
 scene.add(gizmo);
@@ -348,14 +421,13 @@ gizmo.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; });
 gizmo.addEventListener('objectChange', () => { if(selected) refreshPanelFromObject(); });
 
 // ---------- State ----------
-let objects = [];      // {mesh, id, name}
+let objects = [];
 let selected = null;
-let counter = { cube:0, sphere:0, cylinder:0, cone:0, torus:0, plane:0 };
+let counter = { cube:0, sphere:0, cylinder:0, cone:0, torus:0, plane:0, cutter:0, sketch:0 };
 let wireframeOn = false;
 
 const palette = ['#e8983a','#c14d3a','#5c8a5c','#4a7fa8','#a86bc9','#d9c14d','#e0dccf','#3a352a'];
-
-const labels = { cube:'Kub', sphere:'Kürə', cylinder:'Silindr', cone:'Konus', torus:'Halqa', plane:'Müstəvi' };
+const labels = { cube:'Kub', sphere:'Kürə', cylinder:'Silindr', cone:'Konus', torus:'Halqa', plane:'Müstəvi', cutter:'Kəsici', sketch:'Eskiz' };
 
 function makeGeometry(type){
   switch(type){
@@ -365,22 +437,28 @@ function makeGeometry(type){
     case 'cone': return new THREE.ConeGeometry(0.6,1.2,32);
     case 'torus': return new THREE.TorusGeometry(0.55,0.2,20,36);
     case 'plane': return new THREE.PlaneGeometry(1.4,1.4,1,1);
+    case 'cutter': return new THREE.BoxGeometry(1,1,1);
   }
 }
 
 function addPrimitive(type){
   counter[type]++;
   const geo = makeGeometry(type);
-  const color = new THREE.Color(palette[objects.length % palette.length]);
-  const mat = new THREE.MeshStandardMaterial({ color, roughness:0.55, metalness:0.08, wireframe:wireframeOn });
+  let mat;
+  if(type==='cutter'){
+    mat = new THREE.MeshStandardMaterial({ color:0xe0574a, transparent:true, opacity:0.42, roughness:0.4, depthWrite:false });
+  } else {
+    const color = new THREE.Color(palette[objects.length % palette.length]);
+    mat = new THREE.MeshStandardMaterial({ color, roughness:0.5, metalness:0.08, wireframe:wireframeOn });
+  }
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
+  mesh.castShadow = type!=='cutter';
   mesh.receiveShadow = true;
   mesh.position.set((Math.random()-0.5)*1.2, type==='plane'?0.01:0.7, (Math.random()-0.5)*1.2);
   if(type==='plane') mesh.rotation.x = -Math.PI/2;
   scene.add(mesh);
   const id = 'obj_'+Date.now()+'_'+Math.floor(Math.random()*999);
-  const rec = { mesh, id, name: labels[type] + ' ' + counter[type] };
+  const rec = { mesh, id, name: labels[type] + ' ' + counter[type], isCutter: type==='cutter' };
   objects.push(rec);
   selectObject(rec);
   renderList();
@@ -396,7 +474,7 @@ function selectObject(rec){
   renderList();
   document.getElementById('selectedPanel').style.display = 'block';
   document.getElementById('emptyHint').style.display = 'none';
-  openSheet();
+  document.getElementById('cutApplyBtn').style.display = rec.isCutter ? 'flex' : 'none';
 }
 
 function deselect(){
@@ -434,7 +512,6 @@ function applyPanelToObject(){
   const sx = parseFloat(sclX.value)||0.01, sy = parseFloat(sclY.value)||0.01, sz = parseFloat(sclZ.value)||0.01;
   m.scale.set(sx,sy,sz);
 }
-
 ['posX','posY','posZ','rotX','rotY','rotZ','sclX','sclY','sclZ'].forEach(id=>{
   document.getElementById(id).addEventListener('input', applyPanelToObject);
 });
@@ -457,7 +534,7 @@ function renderColorRow(){
   });
 }
 
-// ---------- Object list (bottom sheet) ----------
+// ---------- Object list ----------
 function renderList(){
   const list = document.getElementById('objList');
   list.innerHTML = '';
@@ -470,7 +547,7 @@ function renderList(){
     sw.style.background = '#'+rec.mesh.material.color.getHexString();
     const name = document.createElement('div');
     name.className = 'name';
-    name.textContent = rec.name;
+    name.textContent = (rec.isCutter ? '✂ ' : '') + rec.name;
     const del = document.createElement('div');
     del.className = 'del';
     del.textContent = '✕';
@@ -494,27 +571,21 @@ function removeObject(rec){
   toast('Silindi');
 }
 
-// ---------- Buttons ----------
-// Adding a shape: create it immediately, then pop a name field beside the icon that was tapped
+// ---------- Buttons: add primitives + name popover ----------
 const namePopover = document.getElementById('namePopover');
 const namePopoverInput = document.getElementById('namePopoverInput');
 let pendingRec = null;
 
-document.querySelectorAll('.rail-btn[data-add]').forEach(btn=>{
-  btn.addEventListener('click', (e)=>{
-    e.stopPropagation();
-    const rec = addPrimitive(btn.dataset.add);
-    pendingRec = rec;
-    const r = btn.getBoundingClientRect();
-    namePopover.style.top = Math.max(8, r.top) + 'px';
-    namePopover.style.left = (r.right + 8) + 'px';
-    namePopoverInput.value = rec.name;
-    namePopover.classList.add('show');
-    namePopoverInput.focus();
-    namePopoverInput.select();
-  });
-});
-
+function showNamePopoverFor(btnEl, rec){
+  pendingRec = rec;
+  const r = btnEl.getBoundingClientRect();
+  namePopover.style.top = Math.max(8, Math.min(window.innerHeight-70, r.top)) + 'px';
+  namePopover.style.left = (r.right + 8) + 'px';
+  namePopoverInput.value = rec.name;
+  namePopover.classList.add('show');
+  namePopoverInput.focus();
+  namePopoverInput.select();
+}
 function confirmNamePopover(){
   if(pendingRec){
     const v = namePopoverInput.value.trim();
@@ -530,6 +601,14 @@ document.addEventListener('pointerdown', (e)=>{
   if(namePopover.classList.contains('show') && !namePopover.contains(e.target)) confirmNamePopover();
 });
 
+document.querySelectorAll('.rail-btn[data-add]').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const rec = addPrimitive(btn.dataset.add);
+    showNamePopoverFor(btn, rec);
+  });
+});
+
 document.getElementById('dupBtn').addEventListener('click', ()=>{
   if(!selected) return;
   const clone = selected.mesh.clone();
@@ -537,7 +616,7 @@ document.getElementById('dupBtn').addEventListener('click', ()=>{
   clone.position.x += 0.5;
   scene.add(clone);
   const id = 'obj_'+Date.now()+'_'+Math.floor(Math.random()*999);
-  const rec = { mesh: clone, id, name: selected.name + ' (kopya)' };
+  const rec = { mesh: clone, id, name: selected.name + ' (kopya)', isCutter: selected.isCutter };
   objects.push(rec);
   selectObject(rec);
   toast('Kopyalandı');
@@ -576,7 +655,7 @@ document.getElementById('toggleGrid').addEventListener('click', (e)=>{
 
 document.getElementById('toggleWire').addEventListener('click', (e)=>{
   wireframeOn = !wireframeOn;
-  objects.forEach(o=> o.mesh.material.wireframe = wireframeOn);
+  objects.forEach(o=>{ if(!o.isCutter) o.mesh.material.wireframe = wireframeOn; });
   e.currentTarget.classList.toggle('active', wireframeOn);
 });
 
@@ -591,35 +670,202 @@ function enterFullscreenLandscape(silent){
         screen.orientation.lock('landscape').catch(()=>{});
       }
     }).catch(()=>{ if(!silent) toast('Tam ekran bu brauzerdə dəstəklənmir'); });
+  } else if(!silent){
+    toast('Tam ekran bu brauzerdə dəstəklənmir');
   }
 }
-fsBtn.addEventListener('click', ()=>{
+fsBtn.addEventListener('click', (e)=>{
+  e.stopPropagation();
   if(!document.fullscreenElement){ enterFullscreenLandscape(false); }
   else { (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
 });
 document.addEventListener('fullscreenchange', ()=>{
   fsBtn.classList.toggle('active', !!document.fullscreenElement);
 });
-// Try once automatically on first touch of the 3D canvas (browsers require a user gesture; fail silently)
 let triedAutoFs = false;
-viewportEl.addEventListener('pointerdown', ()=>{
+document.addEventListener('pointerdown', ()=>{
   if(!triedAutoFs && !document.fullscreenElement){
     triedAutoFs = true;
     enterFullscreenLandscape(true);
   }
-}, { once:true });
+}, { once:true, capture:true });
 
-// Right panel is always docked open now — just keep a reference
-const sheet = document.getElementById('sheet');
-function openSheet(){ /* panel is permanently open */ }
+// ---------- Boolean cut ----------
+let csgModulePromise = null;
+function loadCSG(){
+  if(!csgModulePromise) csgModulePromise = import('three-bvh-csg');
+  return csgModulePromise;
+}
+let cutting = false;
+async function applyCut(cutterRec){
+  if(cutting) return;
+  cutting = true;
+  toast('Kəsilir…');
+  try{
+    const { Evaluator, Brush, SUBTRACTION } = await loadCSG();
+    const evaluator = new Evaluator();
+    const cutterMesh = cutterRec.mesh;
+    cutterMesh.updateMatrixWorld(true);
+    const cutterBox = new THREE.Box3().setFromObject(cutterMesh);
 
-// Tap empty viewport to deselect (only when tapping canvas directly and not dragging gizmo)
+    const cutterBrush = new Brush(cutterMesh.geometry);
+    cutterBrush.position.copy(cutterMesh.position);
+    cutterBrush.rotation.copy(cutterMesh.rotation);
+    cutterBrush.scale.copy(cutterMesh.scale);
+    cutterBrush.updateMatrixWorld(true);
+
+    let cutCount = 0;
+    for(const rec of objects.slice()){
+      if(rec===cutterRec || rec.isCutter) continue;
+      const targetMesh = rec.mesh;
+      targetMesh.updateMatrixWorld(true);
+      const targetBox = new THREE.Box3().setFromObject(targetMesh);
+      if(!targetBox.intersectsBox(cutterBox)) continue;
+
+      try{
+        const targetBrush = new Brush(targetMesh.geometry);
+        targetBrush.position.copy(targetMesh.position);
+        targetBrush.rotation.copy(targetMesh.rotation);
+        targetBrush.scale.copy(targetMesh.scale);
+        targetBrush.updateMatrixWorld(true);
+
+        const result = evaluator.evaluate(targetBrush, cutterBrush, SUBTRACTION);
+        result.material = targetMesh.material;
+        result.castShadow = true;
+        result.receiveShadow = true;
+
+        scene.remove(targetMesh);
+        targetMesh.geometry.dispose();
+        scene.add(result);
+        rec.mesh = result;
+        if(selected===rec){ gizmo.detach(); gizmo.attach(result); }
+        cutCount++;
+      }catch(innerErr){
+        console.error('Kəsmə xətası (bir obyekt üçün):', innerErr);
+      }
+    }
+    removeObject(cutterRec);
+    toast(cutCount>0 ? cutCount+' obyektdən kəsildi' : 'Kəsişən obyekt tapılmadı');
+  }catch(err){
+    console.error(err);
+    toast('Kəsmə aləti yüklənmədi — internetə bağlantını yoxla');
+  } finally {
+    cutting = false;
+  }
+}
+document.getElementById('cutApplyBtn').addEventListener('click', ()=>{
+  if(selected && selected.isCutter) applyCut(selected);
+});
+
+// ---------- 2D sketch → 3D extrude ----------
+let sketchMode = false;
+let sketchPoints = [];
+let sketchObjs = [];
+const sketchPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+const sketchBtn = document.getElementById('sketchBtn');
+const sketchBar = document.getElementById('sketchBar');
+const sketchCount = document.getElementById('sketchCount');
+const sketchFinishBtn = document.getElementById('sketchFinish');
+
+function enterSketchMode(){
+  sketchMode = true;
+  sketchPoints = [];
+  sketchObjs = [];
+  document.body.classList.add('sketch-mode');
+  sketchBtn.classList.add('active');
+  deselect();
+  updateSketchBar();
+}
+function exitSketchMode(){
+  sketchMode = false;
+  document.body.classList.remove('sketch-mode');
+  sketchBtn.classList.remove('active');
+  sketchObjs.forEach(o=>{ scene.remove(o); if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); });
+  sketchObjs = [];
+  sketchPoints = [];
+}
+function updateSketchBar(){
+  sketchCount.textContent = sketchPoints.length + ' nöqtə';
+  sketchFinishBtn.disabled = sketchPoints.length < 3;
+}
+function addSketchPoint(x,z){
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.055,12,10), new THREE.MeshBasicMaterial({ color:0x5fb0ad }));
+  dot.position.set(x,0.02,z);
+  scene.add(dot);
+  sketchObjs.push(dot);
+  if(sketchPoints.length>0){
+    const prev = sketchPoints[sketchPoints.length-1];
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(prev.x,0.02,prev.z), new THREE.Vector3(x,0.02,z)
+    ]);
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color:0x5fb0ad }));
+    scene.add(line);
+    sketchObjs.push(line);
+  }
+  sketchPoints.push({x,z});
+  updateSketchBar();
+}
+function undoSketchPoint(){
+  if(sketchPoints.length===0) return;
+  sketchPoints.pop();
+  const last = sketchObjs.pop();
+  if(last){ scene.remove(last); if(last.geometry) last.geometry.dispose(); if(last.material) last.material.dispose(); }
+  if(sketchPoints.length>0){
+    const last2 = sketchObjs.pop();
+    if(last2){ scene.remove(last2); if(last2.geometry) last2.geometry.dispose(); if(last2.material) last2.material.dispose(); }
+  }
+  updateSketchBar();
+}
+function finishSketch(){
+  if(sketchPoints.length<3) return;
+  const hStr = prompt('Modelin hündürlüyü (metr):', '1');
+  const height = parseFloat(hStr);
+  if(!height || height<=0){ toast('Hündürlük düzgün deyil'); return; }
+
+  const shape = new THREE.Shape();
+  shape.moveTo(sketchPoints[0].x, sketchPoints[0].z);
+  for(let i=1;i<sketchPoints.length;i++) shape.lineTo(sketchPoints[i].x, sketchPoints[i].z);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, { depth:height, bevelEnabled:false, curveSegments:24 });
+  geo.rotateX(-Math.PI/2);
+  geo.computeBoundingBox();
+  geo.translate(0, -geo.boundingBox.min.y, 0);
+  geo.computeVertexNormals();
+
+  const color = new THREE.Color(palette[objects.length % palette.length]);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness:0.5, metalness:0.08, wireframe:wireframeOn });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+
+  counter.sketch++;
+  const id = 'obj_'+Date.now()+'_'+Math.floor(Math.random()*999);
+  const rec = { mesh, id, name: labels.sketch + ' ' + counter.sketch, isCutter:false };
+  objects.push(rec);
+
+  exitSketchMode();
+  selectObject(rec);
+  renderList();
+  toast('3D model yaradıldı');
+  showNamePopoverFor(sketchBtn, rec);
+}
+
+sketchBtn.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  if(sketchMode){ exitSketchMode(); } else { enterSketchMode(); }
+});
+document.getElementById('sketchUndo').addEventListener('click', undoSketchPoint);
+document.getElementById('sketchCancel').addEventListener('click', exitSketchMode);
+document.getElementById('sketchFinish').addEventListener('click', finishSketch);
+
+// ---------- Canvas tap: select object OR place sketch point ----------
 let downPos = null;
 renderer.domElement.addEventListener('pointerdown', (e)=>{ downPos = {x:e.clientX,y:e.clientY}; });
 renderer.domElement.addEventListener('pointerup', (e)=>{
   if(!downPos) return;
   const dx = e.clientX-downPos.x, dy = e.clientY-downPos.y;
-  if(Math.sqrt(dx*dx+dy*dy) > 6) { downPos=null; return; } // was a drag, ignore
+  if(Math.sqrt(dx*dx+dy*dy) > 6) { downPos=null; return; }
   downPos = null;
   if(gizmo.dragging) return;
 
@@ -630,6 +876,15 @@ renderer.domElement.addEventListener('pointerup', (e)=>{
   );
   const raycaster = new THREE.Raycaster();
   raycaster.setFromCamera(mouse, camera);
+
+  if(sketchMode){
+    const pt = new THREE.Vector3();
+    if(raycaster.ray.intersectPlane(sketchPlane, pt)){
+      addSketchPoint(pt.x, pt.z);
+    }
+    return;
+  }
+
   const meshes = objects.map(o=>o.mesh);
   const hits = raycaster.intersectObjects(meshes, false);
   if(hits.length>0){
@@ -642,8 +897,10 @@ renderer.domElement.addEventListener('pointerup', (e)=>{
 
 // ---------- Export ----------
 const exportModal = document.getElementById('exportModal');
-document.getElementById('exportBtn').addEventListener('click', ()=>{
-  if(objects.length===0){ toast('Əvvəlcə bir obyekt əlavə et'); return; }
+document.getElementById('exportBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  const exportable = objects.filter(o=>!o.isCutter);
+  if(exportable.length===0){ toast('Əvvəlcə bir obyekt əlavə et'); return; }
   exportModal.classList.add('open');
 });
 document.getElementById('closeExport').addEventListener('click', ()=> exportModal.classList.remove('open'));
@@ -656,13 +913,11 @@ function downloadBlob(data, filename, mime){
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url), 2000);
 }
-
 function buildExportGroup(){
   const group = new THREE.Group();
-  objects.forEach(o=> group.add(o.mesh.clone()));
+  objects.filter(o=>!o.isCutter).forEach(o=> group.add(o.mesh.clone()));
   return group;
 }
-
 document.querySelectorAll('.fmt-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const fmt = btn.dataset.fmt;
@@ -701,7 +956,7 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=> t.classList.remove('show'), 1600);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 1700);
 }
 
 // ---------- Resize ----------
@@ -719,7 +974,7 @@ function animate(){
 }
 animate();
 
-// Seed with one cube so the scene isn't empty
+// Seed with one cube
 addPrimitive('cube');
 deselect();
 </script>
